@@ -1,0 +1,39 @@
+# GCP Cloud Run Deployment File
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: snappy-interaction-api
+spec:
+  template:
+    metadata:
+      annotations:
+        run.googleapis.com/session-affinity: 'true'
+
+        run.googleapis.com/vpc-access-connector: 'projects/YOUR_PROJECT_ID/locations/YOUR_REGION/connectors/YOUR_CONNECTOR_NAME'
+        run.googleapis.com/vpc-access-egress: 'all-traffic'
+
+    spec:
+      containers:
+        - image: gcr.io/YOUR_PROJECT_ID/snappy-api:latest
+          ports:
+            - containerPort: 3000
+          
+          env:
+            - name: PORT
+              value: '3000'
+            
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: DATABASE_URL
+                  key: 'latest'
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: REDIS_URL
+                  key: 'latest'
+          
+          resources:
+            limits:
+              cpu: '1000m'
+              memory: '512Mi'
